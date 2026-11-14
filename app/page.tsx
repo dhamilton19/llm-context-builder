@@ -43,6 +43,8 @@ export default function Home() {
   const [selectedFileTypes, setSelectedFileTypes] = useState(new Set<string>());
   const [gitignorePatterns, setGitignorePatterns] = useState<string[]>([]);
 
+  const [outputFormat, setOutputFormat] = useState('xml');
+
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const {
@@ -83,6 +85,7 @@ export default function Home() {
       const content = await window.electronAPI.readFiles(
         dirPath,
         Array.from(selections),
+        outputFormat
       );
       setPreviewContent(content);
     } catch (err) {
@@ -90,7 +93,7 @@ export default function Home() {
     } finally {
       setLoadingPreview(false);
     }
-  }, [dirPath, selections, isElectron]);
+  }, [dirPath, selections, isElectron, outputFormat]);
 
   // Load preview when selections change
   useEffect(() => {
@@ -153,6 +156,13 @@ export default function Home() {
     [setDirPath, loadDirectory],
   );
 
+  const handleRefresh = useCallback(async () => {
+    if (dirPath) {
+      await loadDirectory(dirPath, true);
+    }
+    await loadPreviewContent();
+  }, [dirPath, loadDirectory, loadPreviewContent]);
+
   const renderPreviewContent = useCallback((content: string) => {
     if (!content) {
       return (
@@ -163,13 +173,15 @@ export default function Home() {
     }
 
     // Check if content has file_map section
-    const fileMapMatch = content.match(/<file_map>([\s\S]*?)<\/file_map>/);
+    const xmlFileMapMatch = content.match(/<file_map>([\s\S]*?)<\/file_map>/);
+    const commentsFileMapMatch = content.match(/^\/\/ File Map:\n([\s\S]*?)\n\n/);
 
-    if (fileMapMatch) {
+    if (xmlFileMapMatch || commentsFileMapMatch) {
       const sections = [];
 
       // Extract and render file map
-      const fileMapContent = fileMapMatch[1].trim();
+      const fileMapContent = xmlFileMapMatch ? xmlFileMapMatch[1].trim() : commentsFileMapMatch![1].trim();
+      
       sections.push(
         <div key="file-map" className="mb-6">
           <div className="flex items-center gap-2 mb-3 px-4 pt-4">
@@ -185,10 +197,12 @@ export default function Home() {
       );
 
       // Extract and render files section
-      const filesContent = content.replace(
-        /<file_map>[\s\S]*?<\/file_map>\s*/,
-        '',
-      );
+      let filesContent = content;
+      if (xmlFileMapMatch) {
+        filesContent = content.replace(/<file_map>[\s\S]*?<\/file_map>\s*/, '');
+      } else if (commentsFileMapMatch) {
+        filesContent = content.replace(/^\/\/ File Map:\n[\s\S]*?\n\n/, '');
+      }
 
       sections.push(
         <div key="files" className="mb-4">
@@ -567,6 +581,8 @@ export default function Home() {
                 loading={loading}
                 onClearSelections={() => {}}
                 renderPreviewContent={renderPreviewContent}
+                outputFormat={outputFormat}
+                setOutputFormat={setOutputFormat}
               />
             </>
           ) : (
@@ -613,7 +629,10 @@ export default function Home() {
                   setSelections(new Set());
                   setPreviewContent('');
                 }}
+                onRefresh={handleRefresh}
                 renderPreviewContent={renderPreviewContent}
+                outputFormat={outputFormat}
+                setOutputFormat={setOutputFormat}
               />
             </>
           )}

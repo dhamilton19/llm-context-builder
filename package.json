@@ -88,9 +88,9 @@
     },
     "files": [
       "out/**/*",
-      "electron/**/*",
-      "node_modules/**/*"
+      "electron/**/*"
     ],
+    "npmRebuild": false,
     "mac": {
       "icon": "public/logo.png",
       "category": "public.app-category.developer-tools"

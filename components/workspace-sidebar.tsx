@@ -55,42 +55,42 @@ export function WorkspaceSidebar({
                 transform: 'translateY(0px)',
               }}
               onMouseEnter={(e) => {
-                e.target.style.background =
+                e.currentTarget.style.background =
                   'linear-gradient(145deg, #f1f5f9 0%, #cbd5e1 100%)';
-                e.target.style.boxShadow = `
+                e.currentTarget.style.boxShadow = `
                   0 3px 6px rgba(0, 0, 0, 0.12),
                   0 2px 4px rgba(0, 0, 0, 0.08),
                   inset 0 1px 0 rgba(255, 255, 255, 0.7),
                   inset 0 -1px 0 rgba(0, 0, 0, 0.06)
                 `;
-                e.target.style.transform = 'translateY(-1px)';
+                e.currentTarget.style.transform = 'translateY(-1px)';
               }}
               onMouseLeave={(e) => {
                 if (!loading) {
-                  e.target.style.background =
+                  e.currentTarget.style.background =
                     'linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%)';
-                  e.target.style.boxShadow = `
+                  e.currentTarget.style.boxShadow = `
                     0 2px 4px rgba(0, 0, 0, 0.08),
                     0 1px 2px rgba(0, 0, 0, 0.06),
                     inset 0 1px 0 rgba(255, 255, 255, 0.6),
                     inset 0 -1px 0 rgba(0, 0, 0, 0.05)
                   `;
-                  e.target.style.transform = 'translateY(0px)';
+                  e.currentTarget.style.transform = 'translateY(0px)';
                 }
               }}
               onMouseDown={(e) => {
-                e.target.style.background =
+                e.currentTarget.style.background =
                   'linear-gradient(145deg, #e2e8f0 0%, #cbd5e1 100%)';
-                e.target.style.boxShadow = `
+                e.currentTarget.style.boxShadow = `
                   0 1px 2px rgba(0, 0, 0, 0.12),
                   inset 0 2px 4px rgba(0, 0, 0, 0.1),
                   inset 0 1px 0 rgba(0, 0, 0, 0.05)
                 `;
-                e.target.style.transform = 'translateY(1px)';
+                e.currentTarget.style.transform = 'translateY(1px)';
               }}
               onMouseUp={(e) => {
                 if (!loading) {
-                  e.target.style.transform = 'translateY(-1px)';
+                  e.currentTarget.style.transform = 'translateY(-1px)';
                 }
               }}
             >
@@ -149,16 +149,16 @@ export function WorkspaceSidebar({
                       }}
                       onMouseEnter={(e) => {
                         if (!loading) {
-                          e.target.style.background = '#f8fafc';
-                          e.target.style.borderColor = '#e5e7eb';
-                          e.target.style.color = '#1f2937';
+                          e.currentTarget.style.background = '#f8fafc';
+                          e.currentTarget.style.borderColor = '#e5e7eb';
+                          e.currentTarget.style.color = '#1f2937';
                         }
                       }}
                       onMouseLeave={(e) => {
                         if (!loading) {
-                          e.target.style.background = '#ffffff';
-                          e.target.style.borderColor = 'transparent';
-                          e.target.style.color = '#374151';
+                          e.currentTarget.style.background = '#ffffff';
+                          e.currentTarget.style.borderColor = 'transparent';
+                          e.currentTarget.style.color = '#374151';
                         }
                       }}
                     >

@@ -265,20 +265,29 @@ async function getDirectoryContentsRecursive(fullPath, relativePath, gitignorePa
 }
 
 // Handle file reading
-ipcMain.handle('read-files', async (event, dirPath, selections) => {
+ipcMain.handle('read-files', async (event, dirPath, selections, outputFormat = 'xml') => {
   const fs = require('fs/promises');
   const path = require('path');
   
   // Generate file map (we need to implement this in Node.js context)
   const fileMap = generateFileMapNode(dirPath, selections);
   
-  let xml = "<files>\n";
+  let output = "";
   
-  // Add file map section
-  if (fileMap) {
-    xml += "  <file_map>\n";
-    xml += fileMap.split('\n').map(line => `${line}`).join('\n');
-    xml += "\n  </file_map>\n\n";
+  if (outputFormat === 'xml') {
+    output = "<files>\n";
+    // Add file map section
+    if (fileMap) {
+      output += "  <file_map>\n";
+      output += fileMap.split('\n').map(line => `${line}`).join('\n');
+      output += "\n  </file_map>\n\n";
+    }
+  } else if (outputFormat === 'comments') {
+    if (fileMap) {
+      output += "// File Map:\n";
+      output += fileMap.split('\n').map(line => `// ${line}`).join('\n');
+      output += "\n\n";
+    }
   }
   
   for (const relativePath of selections) {
@@ -288,17 +297,34 @@ ipcMain.handle('read-files', async (event, dirPath, selections) => {
       
       if (stats.isFile()) {
         const content = await fs.readFile(fullPath, "utf-8");
-        xml += `  <file path="${relativePath}">\n${content}\n  </file>\n`;
+        if (outputFormat === 'xml') {
+          output += `  <file path="${relativePath}">\n${content}\n  </file>\n`;
+        } else if (outputFormat === 'comments') {
+          output += `// ${relativePath}\n${content}\n\n`;
+        } else {
+          output += content + "\n\n";
+        }
       } else {
-        xml += `  <directory path="${relativePath}" />\n`;
+        if (outputFormat === 'xml') {
+          output += `  <directory path="${relativePath}" />\n`;
+        }
       }
     } catch (error) {
-      xml += `  <file path="${relativePath}" error="Unable to read" />\n`;
+      if (outputFormat === 'xml') {
+        output += `  <file path="${relativePath}" error="Unable to read" />\n`;
+      } else if (outputFormat === 'comments') {
+        output += `// ${relativePath} (Error: Unable to read)\n\n`;
+      }
     }
   }
   
-  xml += "</files>";
-  return xml;
+  if (outputFormat === 'xml') {
+    output += "</files>";
+  } else {
+    output = output.trimEnd();
+  }
+  
+  return output;
 });
 
 // Node.js version of file map generation
@@ -347,7 +373,9 @@ function generateFileMapNode(rootPath, selectedPaths) {
   sortTreeNode(root);
 
   // Generate the tree string
-  return renderTreeNode(root, rootPath);
+  let output = rootPath + '\n';
+  output += renderTreeNode(root);
+  return output;
 }
 
 function sortTreeNode(node) {
@@ -365,14 +393,9 @@ function sortTreeNode(node) {
   }
 }
 
-function renderTreeNode(node, rootPath, prefix = '', isLast = true) {
+function renderTreeNode(node, prefix = '') {
   const lines = [];
   
-  // Add root path header
-  if (prefix === '') {
-    lines.push(rootPath);
-  }
-
   // Render current node's children
   for (let i = 0; i < node.children.length; i++) {
     const child = node.children[i];
@@ -383,10 +406,8 @@ function renderTreeNode(node, rootPath, prefix = '', isLast = true) {
     lines.push(prefix + connector + child.name);
 
     if (child.isDirectory && child.children.length > 0) {
-      const subtree = renderTreeNode(child, rootPath, childPrefix, isLastChild);
-      const subtreeLines = subtree.split('\n').filter(line => line.trim());
-      // Skip the first line (root) and add the rest
-      lines.push(...subtreeLines.slice(1));
+      const subtree = renderTreeNode(child, childPrefix);
+      lines.push(...subtree.split('\n'));
     }
   }
 

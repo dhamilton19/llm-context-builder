@@ -55,12 +55,12 @@ export function FilterPopup({
           }}
           onMouseEnter={(e) => {
             if (hasActiveFilters) {
-              e.target.style.background = 'linear-gradient(145deg, #bfdbfe 0%, #93c5fd 100%)';
+              e.currentTarget.style.background = 'linear-gradient(145deg, #bfdbfe 0%, #93c5fd 100%)';
             } else {
-              e.target.style.background = 'linear-gradient(145deg, #f1f5f9 0%, #cbd5e1 100%)';
+              e.currentTarget.style.background = 'linear-gradient(145deg, #f1f5f9 0%, #cbd5e1 100%)';
             }
-            e.target.style.transform = 'translateY(-0.5px)';
-            e.target.style.boxShadow = hasActiveFilters
+            e.currentTarget.style.transform = 'translateY(-0.5px)';
+            e.currentTarget.style.boxShadow = hasActiveFilters
               ? `
                 0 2px 4px rgba(59, 130, 246, 0.3),
                 inset 0 1px 0 rgba(255, 255, 255, 0.7),
@@ -73,11 +73,11 @@ export function FilterPopup({
               `;
           }}
           onMouseLeave={(e) => {
-            e.target.style.background = hasActiveFilters 
+            e.currentTarget.style.background = hasActiveFilters 
               ? 'linear-gradient(145deg, #dbeafe 0%, #bfdbfe 100%)'
               : 'linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%)';
-            e.target.style.transform = 'translateY(0px)';
-            e.target.style.boxShadow = hasActiveFilters
+            e.currentTarget.style.transform = 'translateY(0px)';
+            e.currentTarget.style.boxShadow = hasActiveFilters
               ? `
                 0 1px 2px rgba(59, 130, 246, 0.2),
                 inset 0 1px 0 rgba(255, 255, 255, 0.6),
@@ -90,14 +90,14 @@ export function FilterPopup({
               `;
           }}
           onMouseDown={(e) => {
-            e.target.style.transform = 'translateY(0.5px)';
-            e.target.style.boxShadow = `
+            e.currentTarget.style.transform = 'translateY(0.5px)';
+            e.currentTarget.style.boxShadow = `
               inset 0 1px 2px rgba(0, 0, 0, 0.1),
               0 1px 1px rgba(0, 0, 0, 0.05)
             `;
           }}
           onMouseUp={(e) => {
-            e.target.style.transform = 'translateY(-0.5px)';
+            e.currentTarget.style.transform = 'translateY(-0.5px)';
           }}
         >
           <Filter size={14} className="mr-2" />

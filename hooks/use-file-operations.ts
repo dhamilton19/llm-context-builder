@@ -21,7 +21,7 @@ interface UseFileOperationsProps {
   selections: Set<string>;
   setTree: (tree: TreeData | null) => void;
   setSelections: (selections: Set<string>) => void;
-  setExpandedDirs: (dirs: Set<string>) => void;
+  setExpandedDirs: React.Dispatch<React.SetStateAction<Set<string>>>;
   setLoading: (loading: boolean) => void;
   setCopySuccess: (success: boolean) => void;
   setError: (error: string | null) => void;
@@ -34,7 +34,7 @@ declare global {
     electronAPI?: {
       showDirectoryPicker: () => Promise<string | null>;
       getDirectoryContents: (dirPath: string) => Promise<any>;
-      readFiles: (dirPath: string, selections: string[]) => Promise<string>;
+      readFiles: (dirPath: string, selections: string[], outputFormat?: string) => Promise<string>;
       onDirectorySelected: (callback: (event: any, path: string) => void) => void;
       removeDirectorySelectedListener: (callback: (event: any, path: string) => void) => void;
       isElectron: boolean;
@@ -119,7 +119,7 @@ export function useFileOperations({
     return null;
   }, [isElectron, setError]);
 
-  const loadDirectory = useCallback(async (pathToLoad?: string) => {
+  const loadDirectory = useCallback(async (pathToLoad?: string, retainState: boolean = false) => {
     const targetPath = pathToLoad || dirPath;
     
     if (!targetPath.trim()) {
@@ -139,8 +139,10 @@ export function useFileOperations({
       // Use native Electron API
       const data = await window.electronAPI.getDirectoryContents(targetPath);
       setTree({ name: targetPath, children: data });
-      setSelections(new Set());
-      setExpandedDirs(new Set([targetPath]));
+      if (!retainState) {
+        setSelections(new Set());
+        setExpandedDirs(new Set([targetPath]));
+      }
       
       // Save to recent paths
       addRecentPath(targetPath);
@@ -289,7 +291,7 @@ export function useFileOperations({
     setError(null);
   }, [setTree, setSelections, setExpandedDirs, setError]);
 
-  const copyToClipboard = useCallback(async () => {
+  const copyToClipboard = useCallback(async (outputFormat = 'xml') => {
     if (!selections.size) return;
 
     if (!isElectron || !window.electronAPI) {
@@ -302,7 +304,7 @@ export function useFileOperations({
 
     try {
       // Use native Electron API
-      const text = await window.electronAPI.readFiles(dirPath, Array.from(selections));
+      const text = await window.electronAPI.readFiles(dirPath, Array.from(selections), outputFormat);
       await navigator.clipboard.writeText(text);
       setCopySuccess(true);
       setTimeout(() => setCopySuccess(false), 2000);

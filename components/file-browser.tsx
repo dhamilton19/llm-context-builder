@@ -34,7 +34,7 @@ interface FileBrowserProps {
   selections: Set<string>;
   toggleSelect: (path: string) => void;
   expandedDirs: Set<string>;
-  setExpandedDirs: (dirs: Set<string>) => void;
+  setExpandedDirs: React.Dispatch<React.SetStateAction<Set<string>>>;
   dirPath: string;
   onClearDirectory: () => void;
 }
@@ -85,21 +85,21 @@ export function FileBrowser({
               color: '#374151'
             }}
             onFocus={(e) => {
-              e.target.style.boxShadow = `
+              e.currentTarget.style.boxShadow = `
                 inset 0 2px 4px rgba(59, 130, 246, 0.1),
                 inset 0 1px 2px rgba(59, 130, 246, 0.08),
                 0 0 0 3px rgba(59, 130, 246, 0.1),
                 0 1px 0 rgba(255, 255, 255, 0.8)
               `;
-              e.target.style.borderColor = '#3b82f6';
+              e.currentTarget.style.borderColor = '#3b82f6';
             }}
             onBlur={(e) => {
-              e.target.style.boxShadow = `
+              e.currentTarget.style.boxShadow = `
                 inset 0 2px 4px rgba(0, 0, 0, 0.06),
                 inset 0 1px 2px rgba(0, 0, 0, 0.04),
                 0 1px 0 rgba(255, 255, 255, 0.8)
               `;
-              e.target.style.borderColor = '#d1d5db';
+              e.currentTarget.style.borderColor = '#d1d5db';
             }}
           />
           {searchQuery && (
@@ -147,33 +147,33 @@ export function FileBrowser({
                 cursor: 'pointer'
               }}
               onMouseEnter={(e) => {
-                e.target.style.background = 'linear-gradient(145deg, #f1f5f9 0%, #cbd5e1 100%)';
-                e.target.style.transform = 'translateY(-0.5px)';
-                e.target.style.boxShadow = `
+                e.currentTarget.style.background = 'linear-gradient(145deg, #f1f5f9 0%, #cbd5e1 100%)';
+                e.currentTarget.style.transform = 'translateY(-0.5px)';
+                e.currentTarget.style.boxShadow = `
                   0 2px 4px rgba(0, 0, 0, 0.08),
                   inset 0 1px 0 rgba(255, 255, 255, 0.6),
                   inset 0 -1px 0 rgba(0, 0, 0, 0.06)
                 `;
               }}
               onMouseLeave={(e) => {
-                e.target.style.background = 'linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%)';
-                e.target.style.transform = 'translateY(0px)';
-                e.target.style.boxShadow = `
+                e.currentTarget.style.background = 'linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%)';
+                e.currentTarget.style.transform = 'translateY(0px)';
+                e.currentTarget.style.boxShadow = `
                   0 1px 2px rgba(0, 0, 0, 0.05),
                   inset 0 1px 0 rgba(255, 255, 255, 0.5),
                   inset 0 -1px 0 rgba(0, 0, 0, 0.05)
                 `;
               }}
               onMouseDown={(e) => {
-                e.target.style.background = 'linear-gradient(145deg, #e2e8f0 0%, #cbd5e1 100%)';
-                e.target.style.transform = 'translateY(0.5px)';
-                e.target.style.boxShadow = `
+                e.currentTarget.style.background = 'linear-gradient(145deg, #e2e8f0 0%, #cbd5e1 100%)';
+                e.currentTarget.style.transform = 'translateY(0.5px)';
+                e.currentTarget.style.boxShadow = `
                   inset 0 1px 2px rgba(0, 0, 0, 0.1),
                   0 1px 1px rgba(0, 0, 0, 0.05)
                 `;
               }}
               onMouseUp={(e) => {
-                e.target.style.transform = 'translateY(-0.5px)';
+                e.currentTarget.style.transform = 'translateY(-0.5px)';
               }}
             >
               Expand All
@@ -195,33 +195,33 @@ export function FileBrowser({
                 cursor: 'pointer'
               }}
               onMouseEnter={(e) => {
-                e.target.style.background = 'linear-gradient(145deg, #f1f5f9 0%, #cbd5e1 100%)';
-                e.target.style.transform = 'translateY(-0.5px)';
-                e.target.style.boxShadow = `
+                e.currentTarget.style.background = 'linear-gradient(145deg, #f1f5f9 0%, #cbd5e1 100%)';
+                e.currentTarget.style.transform = 'translateY(-0.5px)';
+                e.currentTarget.style.boxShadow = `
                   0 2px 4px rgba(0, 0, 0, 0.08),
                   inset 0 1px 0 rgba(255, 255, 255, 0.6),
                   inset 0 -1px 0 rgba(0, 0, 0, 0.06)
                 `;
               }}
               onMouseLeave={(e) => {
-                e.target.style.background = 'linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%)';
-                e.target.style.transform = 'translateY(0px)';
-                e.target.style.boxShadow = `
+                e.currentTarget.style.background = 'linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%)';
+                e.currentTarget.style.transform = 'translateY(0px)';
+                e.currentTarget.style.boxShadow = `
                   0 1px 2px rgba(0, 0, 0, 0.05),
                   inset 0 1px 0 rgba(255, 255, 255, 0.5),
                   inset 0 -1px 0 rgba(0, 0, 0, 0.05)
                 `;
               }}
               onMouseDown={(e) => {
-                e.target.style.background = 'linear-gradient(145deg, #e2e8f0 0%, #cbd5e1 100%)';
-                e.target.style.transform = 'translateY(0.5px)';
-                e.target.style.boxShadow = `
+                e.currentTarget.style.background = 'linear-gradient(145deg, #e2e8f0 0%, #cbd5e1 100%)';
+                e.currentTarget.style.transform = 'translateY(0.5px)';
+                e.currentTarget.style.boxShadow = `
                   inset 0 1px 2px rgba(0, 0, 0, 0.1),
                   0 1px 1px rgba(0, 0, 0, 0.05)
                 `;
               }}
               onMouseUp={(e) => {
-                e.target.style.transform = 'translateY(-0.5px)';
+                e.currentTarget.style.transform = 'translateY(-0.5px)';
               }}
             >
               Collapse All
@@ -245,33 +245,33 @@ export function FileBrowser({
               cursor: 'pointer'
             }}
             onMouseEnter={(e) => {
-              e.target.style.background = 'linear-gradient(145deg, #f1f5f9 0%, #cbd5e1 100%)';
-              e.target.style.transform = 'translateY(-0.5px)';
-              e.target.style.boxShadow = `
+              e.currentTarget.style.background = 'linear-gradient(145deg, #f1f5f9 0%, #cbd5e1 100%)';
+              e.currentTarget.style.transform = 'translateY(-0.5px)';
+              e.currentTarget.style.boxShadow = `
                 0 2px 4px rgba(0, 0, 0, 0.08),
                 inset 0 1px 0 rgba(255, 255, 255, 0.6),
                 inset 0 -1px 0 rgba(0, 0, 0, 0.06)
               `;
             }}
             onMouseLeave={(e) => {
-              e.target.style.background = 'linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%)';
-              e.target.style.transform = 'translateY(0px)';
-              e.target.style.boxShadow = `
+              e.currentTarget.style.background = 'linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%)';
+              e.currentTarget.style.transform = 'translateY(0px)';
+              e.currentTarget.style.boxShadow = `
                 0 1px 2px rgba(0, 0, 0, 0.05),
                 inset 0 1px 0 rgba(255, 255, 255, 0.5),
                 inset 0 -1px 0 rgba(0, 0, 0, 0.05)
               `;
             }}
             onMouseDown={(e) => {
-              e.target.style.background = 'linear-gradient(145deg, #e2e8f0 0%, #cbd5e1 100%)';
-              e.target.style.transform = 'translateY(0.5px)';
-              e.target.style.boxShadow = `
+              e.currentTarget.style.background = 'linear-gradient(145deg, #e2e8f0 0%, #cbd5e1 100%)';
+              e.currentTarget.style.transform = 'translateY(0.5px)';
+              e.currentTarget.style.boxShadow = `
                 inset 0 1px 2px rgba(0, 0, 0, 0.1),
                 0 1px 1px rgba(0, 0, 0, 0.05)
               `;
             }}
             onMouseUp={(e) => {
-              e.target.style.transform = 'translateY(-0.5px)';
+              e.currentTarget.style.transform = 'translateY(-0.5px)';
             }}
           >
             {selections.size ? 'Clear All' : 'Select All'}
