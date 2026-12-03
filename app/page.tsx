@@ -408,13 +408,10 @@ export default function Home() {
 
         const getAllAncestors = (targetPath: string): string[] => {
           const ancestors: string[] = [];
-          const pathParts = targetPath.split('/').filter(Boolean);
-
-          for (let i = 1; i <= pathParts.length; i++) {
-            const ancestorPath = pathParts.slice(0, i).join('/');
-            if (ancestorPath && ancestorPath !== targetPath) {
-              ancestors.push(ancestorPath);
-            }
+          let idx = targetPath.lastIndexOf('/');
+          while (idx > 0) {
+            ancestors.push(targetPath.slice(0, idx));
+            idx = targetPath.lastIndexOf('/', idx - 1);
           }
           return ancestors;
         };
@@ -455,7 +452,12 @@ export default function Home() {
 
         if (!clickedNode) return next;
 
-        if (next.has(path)) {
+        // Decide from what the checkbox displays (all descendants selected),
+        // not from whether the folder's own path happens to be in the set.
+        const descendants = getAllDescendants(clickedNode);
+        const fullySelected = descendants.every((p) => next.has(p));
+
+        if (fullySelected) {
           const toRemove = getAllDescendants(clickedNode);
           toRemove.forEach((p) => next.delete(p));
 
