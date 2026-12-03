@@ -28,11 +28,13 @@ enum FileSystemService {
         "node_modules/**", "dist/**", "build/**", ".next/**", "coverage/**", ".git/**",
     ]
 
-    static func loadTree(rootURL: URL) throws -> [FileNode] {
+    /// `hiddenFolders` are folder names (e.g. ".git") skipped at any depth.
+    /// Dot-folders not listed there are shown; dot-files are still skipped.
+    static func loadTree(rootURL: URL, hiddenFolders: Set<String> = []) throws -> [FileNode] {
         let rules = readGitignorePatterns(rootURL: rootURL)
         let rootReal = rootURL.resolvingSymlinksInPath().path
         do {
-            return try loadChildren(at: rootURL, relativePath: "", rules: rules, ancestorRealPaths: [rootReal])
+            return try loadChildren(at: rootURL, relativePath: "", rules: rules, hiddenFolders: hiddenFolders, ancestorRealPaths: [rootReal])
         } catch {
             throw FileSystemError.unableToReadDirectory(error.localizedDescription)
         }
@@ -44,6 +46,7 @@ enum FileSystemService {
         at url: URL,
         relativePath: String,
         rules: [GitignoreRule],
+        hiddenFolders: Set<String>,
         ancestorRealPaths: Set<String>
     ) throws -> [FileNode] {
         let fm = FileManager.default
@@ -51,15 +54,14 @@ enum FileSystemService {
         var nodes: [FileNode] = []
 
         for entry in entries {
-            if entry.hasPrefix(".") && entry != ".gitignore" { continue }
-            if entry == ".gitignore" { continue }
-
             let entryURL = url.appendingPathComponent(entry)
             let entryRelativePath = relativePath.isEmpty ? entry : "\(relativePath)/\(entry)"
             if shouldIgnore(entryRelativePath, rules: rules) { continue }
 
             var isDir: ObjCBool = false
             guard fm.fileExists(atPath: entryURL.path, isDirectory: &isDir) else { continue }
+            if entry.hasPrefix(".") && (!isDir.boolValue || hiddenFolders.contains(entry)) { continue }
+            if isDir.boolValue && hiddenFolders.contains(entry) { continue }
 
             if isDir.boolValue {
                 let realPath = entryURL.resolvingSymlinksInPath().path
@@ -69,7 +71,7 @@ enum FileSystemService {
                 let children =
                     (try? loadChildren(
                         at: entryURL, relativePath: entryRelativePath, rules: rules,
-                        ancestorRealPaths: nextAncestors)) ?? []
+                        hiddenFolders: hiddenFolders, ancestorRealPaths: nextAncestors)) ?? []
                 nodes.append(FileNode(name: entry, path: entryRelativePath, kind: .directory, children: children))
             } else {
                 var size: Int64?

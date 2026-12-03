@@ -4,6 +4,7 @@ struct FileBrowserView: View {
     @Bindable var state: AppState
     @FocusState.Binding var searchFocused: Bool
     @State private var showFilterSheet = false
+    @State private var showSettings = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -37,6 +38,17 @@ struct FileBrowserView: View {
 
                 Spacer()
 
+                Button {
+                    showSettings = true
+                } label: {
+                    Image(systemName: "gearshape")
+                }
+                .help("Settings")
+                .buttonStyle(RaisedButtonStyle())
+                .popover(isPresented: $showSettings) {
+                    SettingsView(state: state)
+                }
+
                 Button(state.selections.isEmpty ? "Select All" : "Clear All") {
                     state.toggleAll()
                 }
@@ -44,9 +56,10 @@ struct FileBrowserView: View {
             }
             .font(.caption)
 
-            RoundedRectangle(cornerRadius: 8)
-                .strokeBorder(Color.secondary.opacity(0.2))
-                .background(RoundedRectangle(cornerRadius: 8).fill(Color(nsColor: .textBackgroundColor)))
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.08))
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color(nsColor: .textBackgroundColor)))
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .overlay(FileTreeView(state: state))
                 .frame(maxHeight: .infinity)
         }
@@ -70,7 +83,7 @@ struct FileBrowserView: View {
             }
         }
         .padding(8)
-        .background(RoundedRectangle(cornerRadius: 8).fill(Color(nsColor: .textBackgroundColor)))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.secondary.opacity(0.2)))
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color(nsColor: .textBackgroundColor)))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.primary.opacity(0.08)))
     }
 }

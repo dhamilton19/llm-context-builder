@@ -22,6 +22,25 @@ final class AppState {
         }
     }
 
+    /// Folder names (matched at any depth) excluded from the tree. Persisted.
+    var hiddenFolders: Set<String> = AppState.loadHiddenFolders() {
+        didSet {
+            guard hiddenFolders != oldValue else { return }
+            UserDefaults.standard.set(Array(hiddenFolders).sorted(), forKey: AppState.hiddenFoldersKey)
+            applyHiddenFolderChange()
+        }
+    }
+    /// Dot-folders seen in the loaded project, so the settings list can offer them.
+    var discoveredDotFolders: Set<String> = []
+
+    private static let hiddenFoldersKey = "hiddenFolders"
+    private static func loadHiddenFolders() -> Set<String> {
+        if let saved = UserDefaults.standard.array(forKey: hiddenFoldersKey) as? [String] {
+            return Set(saved)
+        }
+        return [".git"]
+    }
+
     var loading = false
     var loadingPreview = false
     var copySuccess = false
@@ -62,6 +81,7 @@ final class AppState {
         loading = true
         error = nil
         do {
+            discoveredDotFolders = []
             tree = try loadTree(path: path)
             dirPath = path
             selections = []
@@ -104,7 +124,35 @@ final class AppState {
     }
 
     private func loadTree(path: String) throws -> [FileNode] {
-        TreeSort.sortRecursively(try FileSystemService.loadTree(rootURL: URL(fileURLWithPath: path)))
+        let loaded = TreeSort.sortRecursively(
+            try FileSystemService.loadTree(rootURL: URL(fileURLWithPath: path), hiddenFolders: hiddenFolders))
+        discoveredDotFolders = discoveredDotFolders.union(Self.dotFolderNames(in: loaded))
+        return loaded
+    }
+
+    private static func dotFolderNames(in nodes: [FileNode]) -> Set<String> {
+        var names = Set<String>()
+        for node in nodes where node.isDirectory {
+            if node.name.hasPrefix(".") { names.insert(node.name) }
+            names.formUnion(dotFolderNames(in: node.children ?? []))
+        }
+        return names
+    }
+
+    /// Folders offered in settings: those found in this project plus any already hidden.
+    var hideableFolders: [String] {
+        discoveredDotFolders.union(hiddenFolders).sorted()
+    }
+
+    private func applyHiddenFolderChange() {
+        guard hasDirectoryLoaded else { return }
+        refresh()
+        // Drop selections that now point inside a hidden folder.
+        let hidden = hiddenFolders
+        selections = selections.filter { path in
+            !path.split(separator: "/").contains { hidden.contains(String($0)) }
+        }
+        regeneratePreview()
     }
 
     // MARK: - Selection

@@ -11,6 +11,9 @@ struct FileRowView: View {
         !state.searchQuery.isEmpty && node.name.localizedCaseInsensitiveContains(state.searchQuery)
     }
 
+    @State private var hovering = false
+    private var isDotFolder: Bool { node.isDirectory && node.name.hasPrefix(".") }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) {
@@ -35,6 +38,7 @@ struct FileRowView: View {
                 Text(node.name)
                     .lineLimit(1)
                     .truncationMode(.middle)
+                    .foregroundStyle(isDotFolder ? Color.secondary : Color.primary)
                     .background(isMatch ? Color.yellow.opacity(0.35) : .clear)
 
                 Spacer()
@@ -45,9 +49,16 @@ struct FileRowView: View {
                         .foregroundStyle(.tertiary)
                 }
             }
-            .padding(.leading, CGFloat(depth) * 16)
-            .padding(.vertical, 3)
+            .padding(.leading, CGFloat(depth) * 16 + 6)
+            .padding(.trailing, 8)
+            .padding(.vertical, 4)
+            .background(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(Color.primary.opacity(hovering ? 0.06 : 0))
+                    .padding(.horizontal, 2)
+            )
             .contentShape(Rectangle())
+            .onHover { hovering = $0 }
 
             if node.isDirectory, isExpanded, let children = node.children {
                 ForEach(children) { child in
@@ -70,7 +81,7 @@ struct FileRowView: View {
     }
 
     private var iconColor: Color {
-        node.isDirectory ? .accentColor : .secondary
+        node.isDirectory ? Color.accentColor.opacity(isDotFolder ? 0.5 : 0.85) : Color.secondary.opacity(0.8)
     }
 
     private func formattedSize(_ bytes: Int64) -> String {

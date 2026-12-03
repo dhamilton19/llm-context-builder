@@ -1,34 +1,26 @@
 import SwiftUI
 
-/// Subtle raised/pressed button chrome, echoing the original app's
-/// skeuomorphic gradient buttons without literally reproducing CSS.
+/// Flat, quiet button: a soft tinted fill that darkens on press. The tinted
+/// variant is the accent-colored call to action.
 struct RaisedButtonStyle: ButtonStyle {
     var tinted: Bool = false
+    @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
             .background(
-                RoundedRectangle(cornerRadius: 8)
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
                     .fill(
-                        LinearGradient(
-                            colors: tinted
-                                ? [Color.accentColor.opacity(0.9), Color.accentColor.opacity(0.75)]
-                                : [Color(nsColor: .controlColor), Color(nsColor: .controlColor).opacity(0.85)],
-                            startPoint: .top, endPoint: .bottom
-                        )
+                        tinted
+                            ? Color.accentColor.opacity(configuration.isPressed ? 0.8 : 1)
+                            : Color.primary.opacity(configuration.isPressed ? 0.12 : 0.06)
                     )
-                    .shadow(color: .black.opacity(configuration.isPressed ? 0.05 : 0.15), radius: configuration.isPressed ? 1 : 3, y: configuration.isPressed ? 1 : 2)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 8)
-                    .strokeBorder(Color.black.opacity(0.08), lineWidth: 1)
             )
             .foregroundStyle(tinted ? Color.white : Color.primary)
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .offset(y: configuration.isPressed ? 1 : 0)
-            .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
+            .opacity(isEnabled ? 1 : 0.45)
+            .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
     }
 }
 
@@ -37,13 +29,13 @@ struct PrimaryPillButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 14, weight: .semibold))
-            .padding(.vertical, 10)
+            .font(.system(size: 13, weight: .semibold))
+            .padding(.vertical, 9)
             .frame(maxWidth: .infinity)
             .background(
-                Capsule().fill(disabled ? Color.gray.opacity(0.4) : Color.accentColor.opacity(configuration.isPressed ? 0.85 : 1))
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    .fill(disabled ? Color.primary.opacity(0.07) : Color.accentColor.opacity(configuration.isPressed ? 0.8 : 1))
             )
-            .foregroundStyle(.white)
-            .opacity(disabled ? 0.6 : 1)
+            .foregroundStyle(disabled ? Color.secondary : Color.white)
     }
 }

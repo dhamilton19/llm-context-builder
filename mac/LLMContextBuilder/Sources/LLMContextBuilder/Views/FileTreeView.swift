@@ -52,7 +52,8 @@ struct FileTreeView: View {
             }
             .buttonStyle(.plain)
         }
-        .padding(.vertical, 3)
+        .padding(.vertical, 4)
+        .padding(.horizontal, 8)
     }
 
     private var emptyState: some View {

@@ -8,8 +8,8 @@ struct PreviewPanelView: View {
             header
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Color(nsColor: .textBackgroundColor)))
-                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.secondary.opacity(0.2)))
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color(nsColor: .textBackgroundColor)))
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.primary.opacity(0.08)))
             footer
         }
         .padding(12)
@@ -17,7 +17,7 @@ struct PreviewPanelView: View {
 
     private var header: some View {
         HStack {
-            Text("Context Preview").font(.headline)
+            Text("Context Preview").font(.system(size: 15, weight: .semibold))
             Spacer()
             if state.hasDirectoryLoaded {
                 Picker("", selection: $state.outputFormat) {
@@ -103,7 +103,7 @@ struct PreviewPanelView: View {
                 .textSelection(.enabled)
                 .padding(8)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 6).fill(tint.opacity(0.08)))
+                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(tint.opacity(0.07)))
         }
     }
 
@@ -159,6 +159,6 @@ struct PreviewPanelView: View {
         .foregroundStyle(.secondary)
         .padding(.horizontal, 10)
         .padding(.vertical, 4)
-        .background(Capsule().fill(Color(nsColor: .controlColor)))
+        .background(Capsule().fill(Color.primary.opacity(0.06)))
     }
 }
