@@ -16,7 +16,18 @@ enum SelectionEngine {
     static func toggleSelect(path: String, rootPath: String, tree: [FileNode], selections: Set<String>) -> Set<String> {
         var selections = selections
         let isRoot = path == rootPath
-        let willSelect = !selections.contains(path)
+        // Decide from what the checkbox displays, not from whether the node's
+        // own path is in the set; the two can disagree (e.g. all children
+        // selected but the folder entry missing), which made clicks no-ops.
+        let displayed: SelectionState
+        if isRoot {
+            displayed = rootSelectionState(rootPath: rootPath, tree: tree, selections: selections)
+        } else if let node = findNode(path: path, in: tree) {
+            displayed = selectionState(for: node, selections: selections)
+        } else {
+            displayed = selections.contains(path) ? .full : .none
+        }
+        let willSelect = displayed != .full
 
         if willSelect {
             selections.insert(path)

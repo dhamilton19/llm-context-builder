@@ -116,6 +116,10 @@ struct TriStateCheckbox: View {
                     EmptyView()
                 }
             }
+            // Plain buttons only hit-test visible pixels; an unchecked box is
+            // transparent, so give it a solid (slightly larger) hit area.
+            .frame(width: 22, height: 22)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
